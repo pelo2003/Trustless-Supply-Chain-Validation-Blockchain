@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1r05r96" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.23.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.21.0">
+  <bpmn:collaboration id="Collaboration_0faauuq">
+    <bpmn:participant id="Participant_0aldiaq" name="Trustless Supply Chain Validation" processRef="supply-chain-validation-model" />
+  </bpmn:collaboration>
+  <bpmn:process id="supply-chain-validation-model" isExecutable="true" camunda:historyTimeToLive="P3D">
+    <bpmn:laneSet id="LaneSet_0p95o0x">
+      <bpmn:lane id="Lane_0vmp8ag" name="Supplier">
+        <bpmn:flowNodeRef>Event_13rowtz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>upload-manifest</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_0fgfkv9" name="System">
+        <bpmn:flowNodeRef>cryptographic-hash</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>commit-blockchain</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>privacy-level</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_1rh9emh</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>savind-db</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_0r9sxx4">
+        <bpmn:flowNodeRef>physical-inspection</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_1j5m8os</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:sequenceFlow id="Flow_14ni7x4" sourceRef="Event_13rowtz" targetRef="upload-manifest" />
+    <bpmn:sequenceFlow id="Flow_1em80e3" sourceRef="physical-inspection" targetRef="Gateway_1j5m8os" />
+    <bpmn:sequenceFlow id="Flow_0e9ikng" name="APPROVE" sourceRef="Gateway_1j5m8os" targetRef="privacy-level">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${inspectionDecision == 'Approve'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0c9u1qc" name="REJECT" sourceRef="Gateway_1j5m8os" targetRef="Event_1rh9emh">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${inspectionDecision == 'Reject'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0o5oslb" sourceRef="commit-blockchain" targetRef="savind-db" />
+    <bpmn:sequenceFlow id="Flow_07lhoyr" sourceRef="upload-manifest" targetRef="cryptographic-hash" />
+    <bpmn:sequenceFlow id="Flow_1toq4uw" sourceRef="cryptographic-hash" targetRef="physical-inspection" />
+    <bpmn:sequenceFlow id="Flow_0asoo2t" sourceRef="privacy-level" targetRef="commit-blockchain" />
+    <bpmn:startEvent id="Event_13rowtz">
+      <bpmn:outgoing>Flow_14ni7x4</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="upload-manifest" name="Upload Manifest" camunda:formRef="Form_SupplierUpload" camunda:formRefBinding="latest" camunda:candidateGroups="suppliers">
+      <bpmn:incoming>Flow_14ni7x4</bpmn:incoming>
+      <bpmn:outgoing>Flow_07lhoyr</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="cryptographic-hash" name="Generate Cryptographic Hash" camunda:delegateExpression="${generateHashDelegate}">
+      <bpmn:incoming>Flow_07lhoyr</bpmn:incoming>
+      <bpmn:outgoing>Flow_1toq4uw</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="physical-inspection" name="Physical Inspection" camunda:formRef="Form_InspectorReview" camunda:formRefBinding="latest" camunda:candidateGroups="inspectors">
+      <bpmn:incoming>Flow_1toq4uw</bpmn:incoming>
+      <bpmn:outgoing>Flow_1em80e3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="commit-blockchain" name="Commit to Blockchain" camunda:delegateExpression="${blockchainCommitDelegate}">
+      <bpmn:incoming>Flow_0asoo2t</bpmn:incoming>
+      <bpmn:outgoing>Flow_0o5oslb</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:businessRuleTask id="privacy-level" name="Determine Privacy Level" camunda:decisionRef="blockchain-privacy-rules">
+      <bpmn:incoming>Flow_0e9ikng</bpmn:incoming>
+      <bpmn:outgoing>Flow_0asoo2t</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="Gateway_1j5m8os">
+      <bpmn:incoming>Flow_1em80e3</bpmn:incoming>
+      <bpmn:outgoing>Flow_0e9ikng</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0c9u1qc</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Event_1rh9emh">
+      <bpmn:incoming>Flow_0c9u1qc</bpmn:incoming>
+      <bpmn:incoming>Flow_0tfk1ao</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0tfk1ao" sourceRef="savind-db" targetRef="Event_1rh9emh" />
+    <bpmn:serviceTask id="savind-db" name="Saving in DB" camunda:delegateExpression="${saveToDatabaseDelegate}">
+      <bpmn:incoming>Flow_0o5oslb</bpmn:incoming>
+      <bpmn:outgoing>Flow_0tfk1ao</bpmn:outgoing>
+    </bpmn:serviceTask>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_0faauuq">
+      <bpmndi:BPMNShape id="Participant_0aldiaq_di" bpmnElement="Participant_0aldiaq" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="830" height="660" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0r9sxx4_di" bpmnElement="Lane_0r9sxx4" isHorizontal="true">
+        <dc:Bounds x="200" y="550" width="800" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0fgfkv9_di" bpmnElement="Lane_0fgfkv9" isHorizontal="true">
+        <dc:Bounds x="200" y="240" width="800" height="310" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0vmp8ag_di" bpmnElement="Lane_0vmp8ag" isHorizontal="true">
+        <dc:Bounds x="200" y="80" width="800" height="160" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_13rowtz_di" bpmnElement="Event_13rowtz">
+        <dc:Bounds x="232" y="152" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0c0cjoi_di" bpmnElement="upload-manifest">
+        <dc:Bounds x="360" y="130" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1g87d1y_di" bpmnElement="cryptographic-hash">
+        <dc:Bounds x="360" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0enz5l5_di" bpmnElement="physical-inspection">
+        <dc:Bounds x="360" y="650" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_03ee220_di" bpmnElement="commit-blockchain">
+        <dc:Bounds x="560" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1djn7i1_di" bpmnElement="privacy-level">
+        <dc:Bounds x="560" y="450" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1j5m8os_di" bpmnElement="Gateway_1j5m8os" isMarkerVisible="true">
+        <dc:Bounds x="585" y="665" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1rh9emh_di" bpmnElement="Event_1rh9emh">
+        <dc:Bounds x="932" y="302" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0fomt0w_di" bpmnElement="savind-db">
+        <dc:Bounds x="750" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_14ni7x4_di" bpmnElement="Flow_14ni7x4">
+        <di:waypoint x="268" y="170" />
+        <di:waypoint x="360" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1em80e3_di" bpmnElement="Flow_1em80e3">
+        <di:waypoint x="460" y="690" />
+        <di:waypoint x="585" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0e9ikng_di" bpmnElement="Flow_0e9ikng">
+        <di:waypoint x="610" y="665" />
+        <di:waypoint x="610" y="530" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="613" y="597" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0c9u1qc_di" bpmnElement="Flow_0c9u1qc">
+        <di:waypoint x="635" y="690" />
+        <di:waypoint x="950" y="690" />
+        <di:waypoint x="950" y="338" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="771" y="672" width="44" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0o5oslb_di" bpmnElement="Flow_0o5oslb">
+        <di:waypoint x="660" y="320" />
+        <di:waypoint x="750" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07lhoyr_di" bpmnElement="Flow_07lhoyr">
+        <di:waypoint x="410" y="210" />
+        <di:waypoint x="410" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1toq4uw_di" bpmnElement="Flow_1toq4uw">
+        <di:waypoint x="410" y="370" />
+        <di:waypoint x="410" y="650" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0asoo2t_di" bpmnElement="Flow_0asoo2t">
+        <di:waypoint x="610" y="450" />
+        <di:waypoint x="610" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0tfk1ao_di" bpmnElement="Flow_0tfk1ao">
+        <di:waypoint x="850" y="320" />
+        <di:waypoint x="932" y="320" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

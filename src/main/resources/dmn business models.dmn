@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="blockchain-privacy-rules" name="Privacy Rules Engine" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Modeler" exporterVersion="5.23.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.21.0">
+  <decision id="Decision_11ervnx" name="Decision 1">
+    <decisionTable id="DecisionTable_1ar75fp">
+      <input id="Input_1" label="Product Category">
+        <inputExpression id="InputExpression_1" typeRef="string" expressionLanguage="feel">
+          <text>productCategory</text>
+        </inputExpression>
+      </input>
+      <output id="Output_1" label="Privacy Strategy" name="privacyResult" typeRef="string" />
+      <rule id="DecisionRule_0arvyss">
+        <inputEntry id="UnaryTests_1a7skfa">
+          <text>"Sensitive"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_1icwkrh">
+          <text>"Hash Only"</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_015ev6l">
+        <inputEntry id="UnaryTests_0psf7r2">
+          <text>"General"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_064o6yn">
+          <text>"Hash + Metadata"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram>
+      <dmndi:DMNShape dmnElementRef="Decision_11ervnx">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

@@ -1,0 +1,91 @@
+{
+  "components": [
+    {
+      "label": "productName",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_0oypaau",
+        "columns": null
+      },
+      "id": "Field_0am5ej2",
+      "key": "productName",
+      "description": "text",
+      "readonly": true
+    },
+    {
+      "label": "batchNumber",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_1c7yfet",
+        "columns": null
+      },
+      "id": "Field_09zpyxq",
+      "key": "batchNumber",
+      "description": "text",
+      "readonly": true
+    },
+    {
+      "label": "destination",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_11ah4th",
+        "columns": null
+      },
+      "id": "Field_1gtitsw",
+      "key": "destination",
+      "description": "text",
+      "readonly": true
+    },
+    {
+      "label": "manufacturingDate",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_1vdyoyu",
+        "columns": null
+      },
+      "id": "Field_1dfuk11",
+      "key": "manufacturingDate",
+      "description": "text",
+      "readonly": true
+    },
+    {
+      "values": [
+        {
+          "label": "Approve",
+          "value": "Approve"
+        },
+        {
+          "label": "Reject",
+          "value": "Reject"
+        }
+      ],
+      "label": "Inspection Decision",
+      "type": "checklist",
+      "layout": {
+        "row": "Row_1ctd511",
+        "columns": null
+      },
+      "id": "Field_11szfbd",
+      "key": "inspectionDecision"
+    },
+    {
+      "label": "Reason for Reject",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_19x9iet",
+        "columns": null
+      },
+      "id": "Field_1a1icw2",
+      "key": "rejectionReason"
+    }
+  ],
+  "type": "default",
+  "id": "InspectorForm",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.23.0"
+  },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.21.0",
+  "schemaVersion": 16
+}

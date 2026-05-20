@@ -1,0 +1,57 @@
+{
+  "components": [
+    {
+      "label": "productName",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_0d6c181",
+        "columns": null
+      },
+      "id": "Field_1s62m2f",
+      "key": "productName",
+      "description": "text"
+    },
+    {
+      "label": "batchNumber",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_1cqzln2",
+        "columns": null
+      },
+      "id": "Field_00doj2a",
+      "key": "batchNumber",
+      "description": "text"
+    },
+    {
+      "label": "destination",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_1ja9mu2",
+        "columns": null
+      },
+      "id": "Field_0ewaisx",
+      "key": "destination",
+      "description": "text"
+    },
+    {
+      "label": "manufacturingDate",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_0o8ojon",
+        "columns": null
+      },
+      "id": "Field_102c6bf",
+      "key": "manufacturingDate",
+      "description": "text"
+    }
+  ],
+  "type": "default",
+  "id": "SupplierForm",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.23.0"
+  },
+  "executionPlatform": "Camunda Platform",
+  "executionPlatformVersion": "7.21.0",
+  "schemaVersion": 16
+}
